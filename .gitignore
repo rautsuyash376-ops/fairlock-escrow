@@ -1,0 +1,40 @@
+# Dependencies & build output
+node_modules/
+blockchain/node_modules/
+blockchain/artifacts/
+blockchain/cache/
+frontend/node_modules/
+build/
+dist/
+coverage/
+
+# Environment files (never commit any env file)
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+blockchain/.env
+blockchain/.env.*
+
+# Local databases (private user/deal data)
+backend/fairlock.db*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Keys, certificates & secrets
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials.*
+
+# OS, logs & internal workspace files
+.DS_Store
+*.log
+.aistudio/
+public/assets/aistudio/

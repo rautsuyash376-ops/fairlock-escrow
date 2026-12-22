@@ -1,0 +1,25 @@
+{
+  "name": "fairlock-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FairLock Startup UI (React + Vite + Tailwind CSS + Ethers.js v6)",
+  "scripts": {
+    "dev": "vite --port=5173",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "ethers": "^6.13.5",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.3.3",
+    "vite": "^8.3.0"
+  }
+}

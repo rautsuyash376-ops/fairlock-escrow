@@ -1,0 +1,887 @@
+{
+  "contractName": "FairLock",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_charityAddress",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "_allowSelfLock",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AlreadyVerified",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "DeadlineNotReached",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "DeadlinePassed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "DealNotFound",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "DirectTransfersDisabled",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidAmount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidCharityAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidDealStatus",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidDuration",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidHash",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NothingToWithdraw",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyGuardReentrantCall",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "SelfDealNotAllowed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Unauthorized",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "WithdrawalFailed",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "name": "DealApprovedByAdmin",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "client",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "refundedWei",
+          "type": "uint256"
+        }
+      ],
+      "name": "DealCancelled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "client",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "worker",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "workerPayoutWei",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "clientRefundWei",
+          "type": "uint256"
+        }
+      ],
+      "name": "DealCompleted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "client",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "durationSeconds",
+          "type": "uint64"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "metadataHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "DealCreated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "triggeredBy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "donatedWei",
+          "type": "uint256"
+        }
+      ],
+      "name": "DealDonatedToCharity",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "worker",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "depositWei",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "deadline",
+          "type": "uint64"
+        }
+      ],
+      "name": "DealJoined",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "verificationId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "admin",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "dealRefHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "metadataHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "durationSeconds",
+          "type": "uint64"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "verifiedAt",
+          "type": "uint64"
+        }
+      ],
+      "name": "DealVerifiedByAdmin",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        }
+      ],
+      "name": "WithdrawalClaimed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        }
+      ],
+      "name": "WithdrawalCredited",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "worker",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "deliverableHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "WorkSubmitted",
+      "type": "event"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "fallback"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_DEAL_WEI",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_DURATION",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MIN_DEAL_WEI",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MIN_DURATION",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "admin",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "name": "adminApproveDeal",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "dealRefHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "metadataHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "durationSeconds",
+          "type": "uint64"
+        }
+      ],
+      "name": "adminVerifyDeal",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "verificationId",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "allowSelfLock",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "name": "approveWork",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "name": "cancelDeal",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "charityAddress",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint64",
+          "name": "durationSeconds",
+          "type": "uint64"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "metadataHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "createDeal",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "dealCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "deals",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "client",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "worker",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "durationSeconds",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "deadline",
+          "type": "uint64"
+        },
+        {
+          "internalType": "enum FairLock.Status",
+          "name": "status",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "metadataHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "deliverableHash",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getDeal",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "client",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "worker",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amountWei",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "durationSeconds",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "deadline",
+              "type": "uint64"
+            },
+            {
+              "internalType": "enum FairLock.Status",
+              "name": "status",
+              "type": "uint8"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "metadataHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "deliverableHash",
+              "type": "bytes32"
+            }
+          ],
+          "internalType": "struct FairLock.Deal",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "honestDealsCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "name": "joinDeal",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "pendingWithdrawals",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "deliverableHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "submitWork",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "dealId",
+          "type": "uint256"
+        }
+      ],
+      "name": "triggerCharityTimeout",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "verifiedDealCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "verifiedDealRefUsed",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "verifiedDeals",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "dealRefHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "metadataHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amountWei",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "durationSeconds",
+          "type": "uint64"
+        },
+        {
+          "internalType": "uint64",
+          "name": "verifiedAt",
+          "type": "uint64"
+        },
+        {
+          "internalType": "address",
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "withdrawPending",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "receive"
+    }
+  ],
+  "bytecode": "0x60e060405234801561001057600080fd5b5060405162001bf138038062001bf183398101604081905261003191610099565b60017f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00556001600160a01b03821661007c5760405163184cec5960e21b815260040160405180910390fd5b336080526001600160a01b039190911660a052151560c0526100e4565b600080604083850312156100ac57600080fd5b82516001600160a01b03811681146100c357600080fd5b602084015190925080151581146100d957600080fd5b809150509250929050565b60805160a05160c051611aac620001456000396000818161029a01526113490152600081816104bf0152610da40152600081816105eb0152818161061a01528181610e3001528181610f3201528181611031015261107b0152611aac6000f3fe60806040526004361061014f5760003560e01c80637edbceb1116100b6578063b6a6d1771161006f578063b6a6d1771461053e578063cecb8f0414610553578063eadb3c9c14610566578063f020b3831461057c578063f3f43703146105ac578063f851a440146105d95761016d565b80637edbceb1146103b057806382fd5bac146103c557806386af5186146103f2578063afcf2fc4146104ad578063b1724b46146104f9578063b5ce42e0146105285761016d565b80632f24e89f116101085780632f24e89f146102ec57806331716fd71461030c57806331ea1a39146103395780633d01e0fa1461035957806353a840ce146103795780635a405fe3146103965761016d565b806302709a331461018657806303392eab146101b957806303988f84146101cc5780630a9eeded146102665780630f0f7c751461028857806312ab10f5146102cc5761016d565b3661016d57604051630135ff4f60e01b815260040160405180910390fd5b604051630135ff4f60e01b815260040160405180910390fd5b34801561019257600080fd5b506101a66101a13660046117a5565b61060d565b6040519081526020015b60405180910390f35b6101a66101c73660046117e4565b6108f3565b3480156101d857600080fd5b506102516101e736600461180e565b6002602081905260009182526040909120805460018201549282015460038301546004840154600585015460069095015493956001600160a01b039081169593169391926001600160401b0380831693600160401b840490911692600160801b900460ff16919089565b6040516101b09998979695949392919061185f565b34801561027257600080fd5b506102866102813660046118c1565b610b6d565b005b34801561029457600080fd5b506102bc7f000000000000000000000000000000000000000000000000000000000000000081565b60405190151581526020016101b0565b3480156102d857600080fd5b506102866102e736600461180e565b610cbd565b3480156102f857600080fd5b5061028661030736600461180e565b610e1d565b34801561031857600080fd5b506101a66103273660046118e3565b60056020526000908152604090205481565b34801561034557600080fd5b5061028661035436600461180e565b610eba565b34801561036557600080fd5b5061028661037436600461180e565b610ff8565b34801561038557600080fd5b506101a668056bc75e2d6310000081565b3480156103a257600080fd5b506101a6655af3107a400081565b3480156103bc57600080fd5b506102866110f0565b3480156103d157600080fd5b506103e56103e036600461180e565b6111f1565b6040516101b09190611913565b3480156103fe57600080fd5b5061046361040d36600461180e565b600360208190526000918252604090912080546001820154600283015493830154600484015460059094015492949193919290916001600160401b0380821692600160401b90920416906001600160a01b031687565b6040805197885260208801969096529486019390935260608501919091526001600160401b0390811660808501521660a08301526001600160a01b031660c082015260e0016101b0565b3480156104b957600080fd5b506104e17f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020016101b0565b34801561050557600080fd5b506105106276a70081565b6040516001600160401b0390911681526020016101b0565b34801561053457600080fd5b506101a660015481565b34801561054a57600080fd5b50610510603c81565b61028661056136600461180e565b6112f2565b34801561057257600080fd5b506101a660005481565b34801561058857600080fd5b506102bc61059736600461180e565b60046020526000908152604090205460ff1681565b3480156105b857600080fd5b506101a66105c73660046118e3565b60066020526000908152604090205481565b3480156105e557600080fd5b506104e17f000000000000000000000000000000000000000000000000000000000000000081565b6000336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614610657576040516282b42960e81b815260040160405180910390fd5b841580610662575083155b1561067f576040516257c03760e51b815260040160405180910390fd5b60008581526004602052604090205460ff16156106af57604051630231faf760e31b815260040160405180910390fd5b655af3107a40008310806106cb575068056bc75e2d6310000083115b156106e95760405163162908e360e11b815260040160405180910390fd5b603c6001600160401b038316108061070c57506276a7006001600160401b038316115b1561072a57604051637616640160e01b815260040160405180910390fd5b60016004600087815260200190815260200160002060006101000a81548160ff021916908315150217905550600160008154600101919050819055905060004290506040518060e00160405280838152602001878152602001868152602001858152602001846001600160401b03168152602001826001600160401b03168152602001336001600160a01b0316815250600360008481526020019081526020016000206000820151816000015560208201518160010155604082015181600201556060820151816003015560808201518160040160006101000a8154816001600160401b0302191690836001600160401b0316021790555060a08201518160040160086101000a8154816001600160401b0302191690836001600160401b0316021790555060c08201518160050160006101000a8154816001600160a01b0302191690836001600160a01b0316021790555090505085336001600160a01b0316837f2907cc94afb5cab173b0e61e9629af049e0d1b43da3b8ac9d0c7744d7ea1d2dc888888876040516108e2949392919093845260208401929092526001600160401b03908116604084015216606082015260800190565b60405180910390a450949350505050565b60006108fd61146e565b603c6001600160401b038416108061092057506276a7006001600160401b038416115b1561093e57604051637616640160e01b815260040160405180910390fd5b8161095b576040516257c03760e51b815260040160405180910390fd5b61096c655af3107a400060026119c7565b34108061098b575061098868056bc75e2d6310000060026119c7565b34115b8061099f575061099c6002346119f4565b15155b156109bd5760405163162908e360e11b815260040160405180910390fd5b60006109ca600234611a08565b600080546001018082556040805161012081018252828152336020820152908101839052606081018490526001600160401b038816608082015260a0810183905290945091925060c0820190815260208082018690526000604092830181905285815260028083529083902084518155918401516001830180546001600160a01b039283166001600160a01b03199182161790915593850151918301805492909116919093161790915560608201516003820155608082015160048201805460a08501516001600160401b03908116600160401b026fffffffffffffffffffffffffffffffff199092169316929092179190911780825560c0840151919060ff60801b1916600160801b836005811115610ae657610ae6611827565b021790555060e0820151600582015561010090910151600690910155604080518281526001600160401b0386166020820152908101849052339083907f171ed6b6e7ff3098eace918c2f2bbdf06a939637f6288ed5981c2390898c77469060600160405180910390a350610b676001600080516020611a5783398151915255565b92915050565b6000610b788361148a565b905060016004820154600160801b900460ff166005811115610b9c57610b9c611827565b14158015610bca575060026004820154600160801b900460ff166005811115610bc757610bc7611827565b14155b15610be857604051635e40b94f60e01b815260040160405180910390fd5b60028101546001600160a01b03163314610c14576040516282b42960e81b815260040160405180910390fd5b6004810154600160401b90046001600160401b03164210610c485760405163387b2e5560e11b815260040160405180910390fd5b81610c65576040516257c03760e51b815260040160405180910390fd5b6006810182905560048101805460ff60801b1916600160811b179055604080518381529051339185917f829bcb7646703ca0e2dd5bcbff7bd5f68118210ef17c6bbcfa52a31136cb66ec9181900360200190a3505050565b610cc561146e565b6000610cd08261148a565b905060016004820154600160801b900460ff166005811115610cf457610cf4611827565b14158015610d22575060026004820154600160801b900460ff166005811115610d1f57610d1f611827565b14155b15610d4057604051635e40b94f60e01b815260040160405180910390fd5b6004810154600160401b90046001600160401b0316421015610d7557604051633376277360e11b815260040160405180910390fd5b600081600301546003610d8891906119c7565b60048301805460ff60801b1916600560801b1790559050610dc97f0000000000000000000000000000000000000000000000000000000000000000826114ca565b604051818152339084907ff39d630003a481ae2eafd8625aa8660ec400fc95e2315e7e21c04e311d9f191f906020015b60405180910390a35050610e1a6001600080516020611a5783398151915255565b50565b610e2561146e565b336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614610e6d576040516282b42960e81b815260040160405180910390fd5b604051339082907fd53f819636532faf084e1b58a1fe1853a6ec560a6fd7c09906c54a4f414363bd90600090a3610ea38161159b565b610e1a6001600080516020611a5783398151915255565b610ec261146e565b6000610ecd8261148a565b905060006004820154600160801b900460ff166005811115610ef157610ef1611827565b14610f0f57604051635e40b94f60e01b815260040160405180910390fd5b60018101546001600160a01b03163314801590610f555750336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614155b15610f72576040516282b42960e81b815260040160405180910390fd5b600081600301546002610f8591906119c7565b60048301805460ff60801b1916600160821b1790556001830154909150610fb5906001600160a01b0316826114ca565b60018201546040518281526001600160a01b039091169084907f63a371815ded56cdc030f74137c0258a8b05725c253e740764b40cf61fbcbde190602001610df9565b61100061146e565b600061100b8261148a565b60018101549091506001600160a01b031633148015906110545750336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614155b15611071576040516282b42960e81b815260040160405180910390fd5b6001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001633036110cf57604051339083907fd53f819636532faf084e1b58a1fe1853a6ec560a6fd7c09906c54a4f414363bd90600090a35b6110d88261159b565b50610e1a6001600080516020611a5783398151915255565b6110f861146e565b336000908152600660205260408120549081900361112957604051630686827b60e51b815260040160405180910390fd5b336000818152600660205260408082208290555190919083908381818185875af1925050503d806000811461117a576040519150601f19603f3d011682016040523d82523d6000602084013e61117f565b606091505b50509050806111a1576040516327fcd9d160e01b815260040160405180910390fd5b60405182815233907fd3f990ddd0f1a820ca21d6f29136b25c504220122117b21de9ede5602b99c5869060200160405180910390a250506111ef6001600080516020611a5783398151915255565b565b6040805161012081018252600080825260208201819052918101829052606081018290526080810182905260a0810182905260c0810182905260e081018290526101008101919091526112438261148a565b60408051610120810182528254815260018301546001600160a01b039081166020830152600284015416918101919091526003820154606082015260048201546001600160401b038082166080840152600160401b82041660a083015290919060c0830190600160801b900460ff1660058111156112c3576112c3611827565b60058111156112d4576112d4611827565b81526005820154602082015260069091015460409091015292915050565b6112fa61146e565b60006113058261148a565b905060006004820154600160801b900460ff16600581111561132957611329611827565b1461134757604051635e40b94f60e01b815260040160405180910390fd5b7f0000000000000000000000000000000000000000000000000000000000000000158015611381575060018101546001600160a01b031633145b1561139f57604051630927eebb60e01b815260040160405180910390fd5b806003015434146113c35760405163162908e360e11b815260040160405180910390fd5b60048101546000906113de906001600160401b031642611a1c565b600283018054336001600160a01b031990911681179091556004840180546001600160401b038416600160401b810270ffffffffffffffffff00000000000000001990921691909117600160801b17909155604080513481526020810192909252929350909185917f3fb98a2fa8f071b544f49524c78f42c42463665c68841a91a33bf58720e994249101610df9565b611476611759565b6002600080516020611a5783398151915255565b600081158061149a575060005482115b156114b85760405163223da47360e21b815260040160405180910390fd5b50600090815260026020526040902090565b6000826001600160a01b03168261753090604051600060405180830381858888f193505050503d806000811461151c576040519150601f19603f3d011682016040523d82523d6000602084013e611521565b606091505b5050905080611596576001600160a01b03831660009081526006602052604081208054849290611552908490611a43565b90915550506040518281526001600160a01b038416907f459f560336b72d57e46610439b7c1a8426cf7b7a2a0428d5fb5c7b0b7528b60d9060200160405180910390a25b505050565b60006115a68261148a565b905060016004820154600160801b900460ff1660058111156115ca576115ca611827565b141580156115f8575060026004820154600160801b900460ff1660058111156115f5576115f5611827565b14155b1561161657604051635e40b94f60e01b815260040160405180910390fd5b60028101546001600160a01b031661164157604051635e40b94f60e01b815260040160405180910390fd5b60008160030154600261165491906119c7565b600383015460048401805460ff60801b1916600360801b179055600180850180546001600160a01b0390811660009081526005602052604090208054909301909255546002860154939450919281169116146116ce5760028301546001600160a01b03166000908152600560205260409020805460010190555b60028301546116e6906001600160a01b0316836114ca565b60018301546116fe906001600160a01b0316826114ca565b6002830154600184015460408051858152602081018590526001600160a01b03938416939092169187917f44385736027714c4a1ca4879d157d6e3a500c7ed096095c0d578191cf2d139f4910160405180910390a450505050565b600080516020611a57833981519152546002036111ef57604051633ee5aeb560e01b815260040160405180910390fd5b80356001600160401b03811681146117a057600080fd5b919050565b600080600080608085870312156117bb57600080fd5b8435935060208501359250604085013591506117d960608601611789565b905092959194509250565b600080604083850312156117f757600080fd5b61180083611789565b946020939093013593505050565b60006020828403121561182057600080fd5b5035919050565b634e487b7160e01b600052602160045260246000fd5b6006811061185b57634e487b7160e01b600052602160045260246000fd5b9052565b8981526001600160a01b03898116602083015288166040820152606081018790526001600160401b038681166080830152851660a082015261012081016118a960c083018661183d565b60e08201939093526101000152979650505050505050565b600080604083850312156118d457600080fd5b50508035926020909101359150565b6000602082840312156118f557600080fd5b81356001600160a01b038116811461190c57600080fd5b9392505050565b60006101208201905082518252602083015160018060a01b038082166020850152806040860151166040850152505060608301516060830152608083015161196660808401826001600160401b03169052565b5060a083015161198160a08401826001600160401b03169052565b5060c083015161199460c084018261183d565b5060e083015160e083015261010080840151818401525092915050565b634e487b7160e01b600052601160045260246000fd5b8082028115828204841417610b6757610b676119b1565b634e487b7160e01b600052601260045260246000fd5b600082611a0357611a036119de565b500690565b600082611a1757611a176119de565b500490565b6001600160401b03818116838216019080821115611a3c57611a3c6119b1565b5092915050565b80820180821115610b6757610b676119b156fe9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00a2646970667358221220a1e919ba43b949196db90f10e6d5e0aaf17e8df4d094a12e20db8b3da8a7f15864736f6c63430008140033"
+}

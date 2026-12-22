@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: fairlock-web3
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: NODE_ENV=production npx tsx server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fairlock-db
+          property: connectionString
+      - key: NETWORK_NAME
+        value: Ethereum Sepolia Testnet
+      - key: SEPOLIA_CHAIN_ID
+        value: "11155111"
+      - key: ETHERSCAN_URL
+        value: https://sepolia.etherscan.io
+      - key: CHARITY_ADDRESS
+        value: "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: FAIRLOCK_CONTRACT_ADDRESS
+        sync: false
+      - key: FAIRLOCK_DEPLOY_TX_HASH
+        sync: false
+      - key: FAIRLOCK_DEPLOY_BLOCK
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: VITE_FAIRLOCK_CONTRACT_ADDRESS
+        sync: false
+
+databases:
+  - name: fairlock-db
+    plan: free
+    databaseName: fairlock
+    user: fairlock

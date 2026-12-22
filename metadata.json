@@ -1,0 +1,6 @@
+{
+  "name": "FairLock",
+  "description": "Judge-Free Freelance & P2P Escrow on Ethereum powered by Double-Deposit Game Theory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
